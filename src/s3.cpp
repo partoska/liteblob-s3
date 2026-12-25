@@ -94,6 +94,9 @@ constexpr auto STALE_UPLOAD = std::chrono::hours (24);
 // S3's limits on parts.
 constexpr std::uint64_t MIN_PART = 5ull * 1024 * 1024;
 constexpr std::uint64_t MAX_PART = 5ull * 1024 * 1024 * 1024;
+// A part is held in memory, where 32-bit systems have less room.
+constexpr std::uint64_t PART_ROOM
+    = sizeof (std::size_t) < 8 ? 1ull * 1024 * 1024 * 1024 : MAX_PART;
 constexpr std::size_t MAX_PARTS = 10000;
 
 const std::set<std::string, std::less<>> OPTIONS
@@ -263,9 +266,10 @@ public:
 
     const std::string part = cfg.option ("part_size", "8M");
     _part_size = lbs3::parse_size (part);
-    if (_part_size < MIN_PART || _part_size > MAX_PART)
+    if (_part_size < MIN_PART || _part_size > PART_ROOM)
       {
-        throw std::runtime_error ("part_size must be 5M to 5G");
+        throw std::runtime_error ("part_size must be 5M to "
+                                  + std::to_string (PART_ROOM >> 30) + "G");
       }
 
     const std::string legacy = cfg.option ("legacy_tags", "no");

@@ -27,7 +27,7 @@
 #
 
 cmake_minimum_required(VERSION 3.20)
-project(liteblob-s3 VERSION 1.0.0 LANGUAGES CXX)
+project(liteblob-s3 VERSION 1.0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -114,6 +114,8 @@ install(FILES LICENSE.txt DESTINATION "${CMAKE_INSTALL_DOCDIR}")
 if(UNIX AND NOT APPLE)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
         set(CPACK_ARCH "arm64")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "arm")
+        set(CPACK_ARCH "armhf")
     else()
         set(CPACK_ARCH "amd64")
     endif()

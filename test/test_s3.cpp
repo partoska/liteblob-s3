@@ -425,6 +425,16 @@ LB_TEST (s3_bad_options)
   cfg.options.erase ("part_szie");
   cfg.options["part_size"] = "1M";
   LB_CHECK (!opens (cfg));
+  if (sizeof (std::size_t) < 8)
+    {
+      // More than one buffer can hold there.
+      cfg.options["part_size"] = "4G";
+      liteblob::config large = cfg;
+      large.plugin = LB_S3_PLUGIN;
+      auto st = liteblob::store::open (large);
+      LB_REQUIRE (!st);
+      LB_CHECK (st.err ().what ().find ("5M to 1G") != std::string::npos);
+    }
   cfg.options["part_size"] = "8M";
   cfg.options["legacy_tags"] = "maybe";
   LB_CHECK (!opens (cfg));

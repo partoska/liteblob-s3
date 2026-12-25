@@ -1,6 +1,6 @@
 # LiteBlob S3 plugin
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/partoska/liteblob-s3/releases/tag/v1.0.0)
+[![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)](https://github.com/partoska/liteblob-s3/releases/tag/v1.0.1)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.txt)
 [![Build](https://github.com/partoska/liteblob-s3/actions/workflows/build.yml/badge.svg)](https://github.com/partoska/liteblob-s3/actions/workflows/build.yml)
 
@@ -57,7 +57,8 @@ under the two prefixes. Other files in the bucket stay outside LiteBlob.
 Download the archive for your LiteBlob executable from
 [GitHub Releases](https://github.com/partoska/liteblob-s3/releases).
 The release notes give the LiteBlob version used for the build.
-Choose `amd64` for x64 or `arm64` for ARM64, including on Windows.
+Choose `amd64` for x64 or `arm64` for ARM64, including on Windows, and
+`armhf` for 32-bit Raspberry Pi OS (ARMv6 and newer).
 The universal macOS archive supports both Intel and Apple Silicon.
 
 Check the archive against `SHA256SUMS`, then unpack it into the LiteBlob
@@ -74,14 +75,14 @@ sudo apt install ./liteblob-s3_<version>_linux_amd64.deb
 
 | Platform | Archive suffix | Installed library |
 |---|---|---|
-| Linux | `linux_amd64.tar.gz`, `linux_arm64.tar.gz` | `lib/libs3-liteblob.so` |
+| Linux | `linux_amd64.tar.gz`, `linux_arm64.tar.gz`, `linux_armhf.tar.gz` | `lib/libs3-liteblob.so` |
 | macOS | `darwin_universal.tar.gz` | `lib/libs3-liteblob.dylib` |
 | Windows | `windows_amd64.zip`, `windows_arm64.zip` | `bin/s3-liteblob.dll` |
 
-The Linux builds target Ubuntu 24.04 and use the system libcurl. The macOS
-build requires macOS 13.3 or newer. The Windows DLL includes libcurl and
-uses Windows TLS (Schannel). For a standalone `liteblob.exe`, put
-`s3-liteblob.dll` next to it.
+The Linux builds target Ubuntu 24.04 (`armhf`: Raspberry Pi OS 13) and use
+the system libcurl. The macOS build requires macOS 13.3 or newer. The
+Windows DLL includes libcurl and uses Windows TLS (Schannel). For a
+standalone `liteblob.exe`, put `s3-liteblob.dll` next to it.
 
 For a different location, pass `--plugin-path` with the library directory,
 set `LITEBLOB_PLUGIN_PATH`, or use the full path, e.g.
@@ -142,7 +143,7 @@ region = eu-1
 | `access_key`, `secret_key` | `S3_ACCESS_KEY`, `S3_SECRET_KEY` (or `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) | Credentials. Options appear in `ps`; prefer the variables. |
 | `session_token` | `S3_SESSION_TOKEN`, `AWS_SESSION_TOKEN` | For temporary credentials. |
 | `addressing` | `virtual` on amazonaws.com, else `path` | `virtual` puts the bucket in the host name (`photos.s3.example.com`), `path` in the path (`s3.example.com/photos`). |
-| `part_size` | `8M` | Multipart uploads start at this size (`5M` to `5G`). Each upload in progress holds one part in memory. |
+| `part_size` | `8M` | Multipart uploads start at this size (`5M` to `5G`; at most `1G` on 32-bit systems). Each upload in progress holds one part in memory. |
 | `ca_file` | system | Extra CA certificates (PEM), e.g. for a self-signed server. |
 | `timeout` | `10` | Connect timeout in seconds. |
 | `legacy_tags` | `no` | `yes` reads tags that earlier versions of the plugin stored under the bare id (see [Layout](#layout)). |
